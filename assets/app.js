@@ -143,7 +143,10 @@
 
     shotImage.src = src;
     shotImage.alt = alt;
-    if (shotTitle) shotTitle.textContent = button.getAttribute('data-shot-title') || '';
+    if (shotTitle) {
+      shotTitle.textContent = button.getAttribute('data-shot-title-' + lang) ||
+        button.getAttribute('data-shot-title') || '';
+    }
     if (shotCaption) shotCaption.textContent = shotCaptionFor(button, lang);
     if (shotCount) shotCount.textContent = (shotIndex + 1) + ' / ' + shotButtons.length;
   }
