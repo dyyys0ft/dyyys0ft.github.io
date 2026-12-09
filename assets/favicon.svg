@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0a0a0a"/>
-  <rect x="3.5" y="3.5" width="57" height="57" fill="none" stroke="#3a3833"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#f2efe8">DY</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc677"/>
+      <stop offset=".55" stop-color="#f6b45a"/>
+      <stop offset="1" stop-color="#ff6b57"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#08090c"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="13.75" fill="none" stroke="url(#g)" stroke-opacity=".75"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="19" font-weight="700" fill="url(#g)">DYB</text>
 </svg>

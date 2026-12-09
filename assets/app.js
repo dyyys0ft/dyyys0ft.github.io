@@ -6,6 +6,10 @@
   var langSwitch = document.getElementById('langSwitch');
   var releaseDate = null;
 
+  function currentLang() {
+    return root.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  }
+
   function formatDate(iso, lang) {
     if (!iso) return '';
     try {
@@ -16,6 +20,21 @@
       });
     } catch (error) {
       return '';
+    }
+  }
+
+  function setLabel(el, value) {
+    var node = null;
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) {
+        node = n;
+        break;
+      }
+    }
+    if (node) {
+      node.nodeValue = value;
+    } else {
+      el.textContent = value;
     }
   }
 
@@ -33,7 +52,7 @@
       if (attr) {
         el.setAttribute(attr, value);
       } else {
-        el.textContent = value;
+        setLabel(el, value);
       }
     }
 
@@ -48,6 +67,10 @@
     var dateNode = document.getElementById('recrecDate');
     if (dateNode && releaseDate) {
       dateNode.textContent = formatDate(releaseDate, lang);
+    }
+
+    if (shotDialog && shotDialog.open) {
+      paintShot();
     }
 
     try {
@@ -87,12 +110,98 @@
 
   if (langSwitch) {
     langSwitch.addEventListener('click', function () {
-      applyLanguage(root.getAttribute('data-lang') === 'es' ? 'en' : 'es');
+      applyLanguage(currentLang() === 'es' ? 'en' : 'es');
     });
   }
 
   var yearNode = document.getElementById('year');
   if (yearNode) yearNode.textContent = String(new Date().getFullYear());
+
+  /* ------------------------------------------------------------- lightbox */
+
+  var shotButtons = Array.prototype.slice.call(document.querySelectorAll('[data-shot]'));
+  var shotDialog = document.getElementById('shotDialog');
+  var shotImage = document.getElementById('shotDialogImage');
+  var shotTitle = document.getElementById('shotDialogTitle');
+  var shotCaption = document.getElementById('shotDialogCaption');
+  var shotCount = document.getElementById('shotCount');
+  var shotIndex = -1;
+  var lastTrigger = null;
+
+  function shotCaptionFor(button, lang) {
+    return button.getAttribute('data-shot-caption-' + lang) ||
+      button.getAttribute('data-shot-caption-es') || '';
+  }
+
+  function paintShot() {
+    if (shotIndex < 0 || !shotButtons[shotIndex]) return;
+    var button = shotButtons[shotIndex];
+    var lang = currentLang();
+    var src = button.getAttribute('data-shot');
+    var image = button.querySelector('img');
+    var alt = image ? image.getAttribute('alt') : '';
+
+    shotImage.src = src;
+    shotImage.alt = alt;
+    if (shotTitle) shotTitle.textContent = button.getAttribute('data-shot-title') || '';
+    if (shotCaption) shotCaption.textContent = shotCaptionFor(button, lang);
+    if (shotCount) shotCount.textContent = (shotIndex + 1) + ' / ' + shotButtons.length;
+  }
+
+  function openShot(button) {
+    if (!shotDialog || !shotDialog.showModal) return;
+    lastTrigger = button;
+    shotIndex = shotButtons.indexOf(button);
+    if (shotIndex < 0) return;
+    paintShot();
+    shotDialog.showModal();
+    document.body.classList.add('dialog-open');
+  }
+
+  function closeShot() {
+    if (!shotDialog) return;
+    shotDialog.close();
+  }
+
+  function stepShot(delta) {
+    if (!shotButtons.length) return;
+    shotIndex = (shotIndex + delta + shotButtons.length) % shotButtons.length;
+    paintShot();
+  }
+
+  for (var s = 0; s < shotButtons.length; s++) {
+    shotButtons[s].addEventListener('click', function (event) {
+      event.preventDefault();
+      openShot(this);
+    });
+  }
+
+  if (shotDialog) {
+    var closeBtn = document.getElementById('shotClose');
+    var prevBtn = document.getElementById('shotPrev');
+    var nextBtn = document.getElementById('shotNext');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeShot);
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepShot(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepShot(1); });
+
+    shotDialog.addEventListener('click', function (event) {
+      if (event.target === shotDialog) closeShot();
+    });
+
+    shotDialog.addEventListener('close', function () {
+      document.body.classList.remove('dialog-open');
+      shotImage.src = '';
+      if (lastTrigger) lastTrigger.focus();
+    });
+
+    shotDialog.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); stepShot(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); stepShot(1); }
+    });
+  }
+
+  /* --------------------------------------------------------- RECREC release */
 
   var download = document.getElementById('downloadRecrec');
   var versionNode = document.getElementById('recrecVersion');
@@ -139,7 +248,7 @@
           releaseDate = release.published_at;
           var dateNode = document.getElementById('recrecDate');
           if (dateNode) {
-            dateNode.textContent = formatDate(releaseDate, root.getAttribute('data-lang'));
+            dateNode.textContent = formatDate(releaseDate, currentLang());
           }
         }
       })
