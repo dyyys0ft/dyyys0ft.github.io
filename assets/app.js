@@ -5,6 +5,7 @@
   var STORAGE_KEY = 'dyyys0ft.lang';
   var langSwitch = document.getElementById('langSwitch');
   var releaseDate = null;
+  var isimReleaseDate = null;
 
   function currentLang() {
     return root.getAttribute('data-lang') === 'en' ? 'en' : 'es';
@@ -67,6 +68,11 @@
     var dateNode = document.getElementById('recrecDate');
     if (dateNode && releaseDate) {
       dateNode.textContent = formatDate(releaseDate, lang);
+    }
+
+    var isimDateNode = document.getElementById('isimDate');
+    if (isimDateNode && isimReleaseDate) {
+      isimDateNode.textContent = formatDate(isimReleaseDate, lang);
     }
 
     if (shotDialog && shotDialog.open) {
@@ -259,4 +265,55 @@
         /* offline or rate limited: the releases page link keeps working */
       });
   }
+  /* ------------------------------------------------------------ ISIM release */
+
+  var isimWin = document.getElementById('isimDownloadWindows');
+  var isimMac = document.getElementById('isimDownloadMac');
+  var isimMacIntel = document.getElementById('isimDownloadMacIntel');
+  var isimLinux = document.getElementById('isimDownloadLinux');
+  var isimLinuxArm = document.getElementById('isimDownloadLinuxArm');
+  var isimVersionNode = document.getElementById('isimVersion');
+
+  if (isimWin) {
+    fetch('https://api.github.com/repos/dyyys0ft/ISIM/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function (release) {
+        var assets = release.assets || [];
+        function buscar(patron) {
+          for (var i = 0; i < assets.length; i++) {
+            if (patron.test(assets[i].name)) return assets[i];
+          }
+          return null;
+        }
+        var win = buscar(/^SistemaISIM-Setup-.*\.exe$/i);
+        var macArm = buscar(/^SistemaISIM-.*-macos-arm64\.tar\.gz$/i);
+        var macX64 = buscar(/^SistemaISIM-.*-macos-x64\.tar\.gz$/i);
+        var linuxX64 = buscar(/^SistemaISIM-.*-linux-x64\.tar\.gz$/i);
+        var linuxArm = buscar(/^SistemaISIM-.*-linux-arm64\.tar\.gz$/i);
+
+        if (win) isimWin.href = win.browser_download_url;
+        if (macArm && isimMac) isimMac.href = macArm.browser_download_url;
+        if (linuxX64 && isimLinux) isimLinux.href = linuxX64.browser_download_url;
+        if (macX64 && isimMacIntel) isimMacIntel.href = macX64.browser_download_url;
+        if (linuxArm && isimLinuxArm) isimLinuxArm.href = linuxArm.browser_download_url;
+
+        if (isimVersionNode && release.tag_name) {
+          isimVersionNode.textContent = release.tag_name.replace(/^v/, '');
+        }
+        if (release.published_at) {
+          isimReleaseDate = release.published_at;
+          var nodoFecha = document.getElementById('isimDate');
+          if (nodoFecha) nodoFecha.textContent = formatDate(isimReleaseDate, currentLang());
+        }
+      })
+      .catch(function () {
+        /* offline or rate limited: the releases page link keeps working */
+      });
+  }
+
 }());

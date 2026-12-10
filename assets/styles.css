@@ -596,6 +596,23 @@ section[id] { scroll-margin-top: 92px; }
   background: linear-gradient(90deg, var(--coral), var(--amber) 45%, transparent);
 }
 
+.product-feature--isim {
+  background:
+    radial-gradient(760px 340px at 8% 0%, rgba(111, 156, 255, 0.10), transparent 66%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+.product-feature--isim::before {
+  background: linear-gradient(90deg, var(--blue), var(--mint) 48%, transparent);
+}
+.product-feature--isim .product-visual {
+  background:
+    radial-gradient(500px 300px at 70% 20%, rgba(111, 156, 255, 0.10), transparent 70%),
+    #07080b;
+}
+.product-feature--isim .app-icon {
+  box-shadow: 0 12px 34px -14px rgba(111, 156, 255, 0.55);
+}
+
 .product-info {
   display: flex;
   flex-direction: column;
@@ -738,6 +755,68 @@ section[id] { scroll-margin-top: 92px; }
   line-height: 1.55;
   color: var(--dim);
 }
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.platform-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: rgba(15, 18, 24, 0.6);
+  color: var(--text);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.platform-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  background: rgba(111, 156, 255, 0.08);
+}
+.platform-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.platform-copy b {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.platform-copy small {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.platform-btn .btn-arrow { color: var(--blue); }
+.download-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.download-alt a {
+  color: var(--muted);
+  border-bottom: 1px solid transparent;
+}
+.download-alt a:hover {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+.download-alt .sep { color: var(--line-2); }
 
 .product-links {
   display: flex;
@@ -1669,4 +1748,9 @@ body.dialog-open { overflow: hidden; }
   .hero-title, .hero-grid, .metrics { animation: none; }
   .pulse::after { animation: none; }
   * { transition-duration: 0.01ms !important; }
+}
+
+
+@media (max-width: 720px) {
+  .platform-grid { grid-template-columns: 1fr; }
 }

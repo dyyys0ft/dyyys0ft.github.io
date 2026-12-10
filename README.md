@@ -27,6 +27,11 @@ El botón de descarga consulta la última release de
 [RECREC](https://github.com/dyyys0ft/RECREC/releases) en la API de GitHub y enlaza
 directamente al instalador. Si la API falla, queda el enlace a la página de releases.
 
+El bloque de ISIM consulta la última release de
+[ISIM](https://github.com/dyyys0ft/ISIM/releases) y enlaza a los paquetes de
+Windows, macOS (Apple Silicon/Intel) y Linux (x64/ARM64). Si la API falla,
+quedan los enlaces a la página de releases.
+
 ## Publicar
 
 ```powershell
