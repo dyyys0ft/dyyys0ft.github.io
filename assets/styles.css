@@ -596,7 +596,12 @@ section[id] { scroll-margin-top: 92px; }
   background: linear-gradient(90deg, var(--coral), var(--amber) 45%, transparent);
 }
 
+.product-feature + .product-feature {
+  margin-top: 18px;
+}
+
 .product-feature--isim {
+  scroll-margin-top: 84px;
   background:
     radial-gradient(760px 340px at 8% 0%, rgba(111, 156, 255, 0.10), transparent 66%),
     linear-gradient(180deg, var(--surface-2), var(--surface));
